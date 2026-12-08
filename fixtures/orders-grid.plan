@@ -1,0 +1,24 @@
+# Representative large grid for the order allocator: the shared receiving
+# branch is a 262144-cell pipe (one litre per cell), matching the resource
+# grid budget. Switching points are pinned at exact microseconds:
+#   100000 order grid_one opens (quota 0.5 L, priority 1)
+#   250000 order grid_two opens
+#   400000 inflow rate changes 1300 -> 900 mL/s
+#   ~522222 grid_one quota exhausts inside the [400000,600000) step; the
+#           0.07 L remainder of that step continues to grid_two
+#   600000 routing signature changes to grid_two only
+#   900000 inflow stops
+#   1500000 grid_one deadline; 1600000 horizon / grid_two deadline
+# Expected totals: grid_one 0.50 L; grid_two 0.34 L; bypass idle 0.13 L;
+# total incoming 0.97 L. The branch initial assay 0.25 dominates its huge
+# holdup over this short run, so switch quality is ~0.25 mg/L.
+order-plan 1
+step 200000
+branch grid_branch 262144 262144 0.25
+route recv_route receive 64 64 0
+route bypass_route bypass 64 64 0
+inflow 0 400000 1300 2
+inflow 400000 900000 900 1
+inflow 900000 1600000 0 0
+order grid_one 100000 1500000 10 0.5 1
+order grid_two 250000 1600000 10 100 2

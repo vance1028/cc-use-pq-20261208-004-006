@@ -1,0 +1,12 @@
+# Asynchronous deadline scenario. One constant incoming segment carries
+# 1000 mL/s at 6 mg/L for 2 s (2.00 L / 12 mg). The early order closes at
+# 500000 us before the late order opens at 1000000 us, so the middle
+# 0.50 L has no receivable order and takes the bypass.
+# Expected: early 0.50 L / 3 mg; late 1.00 L / 6 mg; bypass idle 0.50 L / 3 mg.
+order-plan 1
+step 50000
+route recv_line receive 16 16 0
+route bypass_line bypass 16 16 0
+inflow 0 2000000 1000 6
+order early 0 500000 10 100 1
+order late 1000000 2000000 10 100 1

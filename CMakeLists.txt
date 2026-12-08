@@ -13,13 +13,16 @@ if(HANDOFF_ASAN)
 endif()
 add_compile_options(-Wall -Wextra -Wpedantic)
 add_library(handoff network/model.cpp network/input.cpp numerics/state.cpp numerics/routing.cpp
-    numerics/advance.cpp delivery/ledger.cpp delivery/junctions.cpp delivery/output.cpp operation/run.cpp)
+    numerics/advance.cpp delivery/ledger.cpp delivery/junctions.cpp delivery/output.cpp operation/run.cpp
+    orders/order_input.cpp orders/order_engine.cpp orders/order_output.cpp orders/order_cli.cpp)
 target_include_directories(handoff PUBLIC ${PROJECT_SOURCE_DIR})
 add_executable(tracer-handoff cli/main.cpp)
 target_link_libraries(tracer-handoff PRIVATE handoff)
+add_executable(order-handoff orders/main.cpp)
+target_link_libraries(order-handoff PRIVATE handoff)
 include(CTest)
 if(BUILD_TESTING)
-    foreach(suite plans transport deliveries)
+    foreach(suite plans transport deliveries orders)
         add_executable(test-${suite} tests/${suite}.cpp)
         target_link_libraries(test-${suite} PRIVATE handoff)
         add_test(NAME ${suite} COMMAND test-${suite})
@@ -27,4 +30,7 @@ if(BUILD_TESTING)
     add_test(NAME handoff-cli COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:tracer-handoff>
         -DSOURCE=${PROJECT_SOURCE_DIR} -DWORK=${CMAKE_CURRENT_BINARY_DIR}/cli-run
         -P ${PROJECT_SOURCE_DIR}/tests/cli.cmake)
+    add_test(NAME order-cli COMMAND ${CMAKE_COMMAND} -DPROGRAM=$<TARGET_FILE:order-handoff>
+        -DSOURCE=${PROJECT_SOURCE_DIR} -DWORK=${CMAKE_CURRENT_BINARY_DIR}/order-cli-run
+        -P ${PROJECT_SOURCE_DIR}/tests/order_cli.cmake)
 endif()

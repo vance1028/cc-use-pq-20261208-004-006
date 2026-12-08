@@ -1,0 +1,13 @@
+# Low-remaining-quota scenario. Both orders are open for the whole window and
+# the incoming stream is constant: 3000 mL/s * 1 s = 3.00 L at 2 mg/L.
+# order a_first (priority 1) has only 1.00 L of quota; it fills at
+# t = 1.00 / 3.00 s = 333333.333 us inside the [300000,400000) step. The same
+# step's remaining 0.20 L continues to order b_second instead of going bypass.
+# Expected: a_first 1.00 L / 2.00 mg; b_second 2.00 L / 4.00 mg; bypass 0.
+order-plan 1
+step 100000
+route recv_line receive 4 4 0
+route bypass_line bypass 4 4 0
+inflow 0 1000000 3000 2
+order a_first 0 1000000 10 1 1
+order b_second 0 1000000 10 100 2

@@ -1,0 +1,25 @@
+# Two orders share one receiving branch at a synthetic delivery window.
+# The incoming total flow is exogenous (inflow segments); the allocator only
+# decides where each measured parcel goes. Priority is small-number-first and
+# equal priorities keep declaration order.
+#
+# Hand-checkable accounting (step-independent totals):
+#   [0, 200000)   c=4  q=2000 -> 0.40 L, both orders closed -> bypass idle
+#   [200000,1e6)  c=4  q=2000 -> 1.60 L alpha (cap 5, prio 1, quota 2.5)
+#   [1e6,1.5e6)   c=9  q=2000 -> 1.00 L alpha over cap, beta closed -> bypass quality
+#   [1.5e6,2e6)   c=9  q=2000 -> 1.00 L beta (cap 10)
+#   [2e6,2.9e6)   c=3  q=1000 -> 0.90 L alpha fills its 2.50 L quota
+#   [2.9e6,3e6)   c=3  q=1000 -> 0.10 L beta (alpha quota exhausted)
+#   [3e6,4e6)     q=0         -> no flow
+# Expected: alpha 2.50 L / 9.10 mg (assay 3.64); beta 1.10 L / 9.30 mg;
+# bypass 1.40 L / 10.60 mg (0.40 idle + 1.00 over-quality). Total 5.00 L / 29 mg.
+order-plan 1
+step 100000
+route recv_line receive 8 8 0
+route bypass_line bypass 8 8 0
+inflow 0 1000000 2000 4
+inflow 1000000 2000000 2000 9
+inflow 2000000 3000000 1000 3
+inflow 3000000 4000000 0 0
+order alpha 200000 3200000 5 2.5 1
+order beta 1500000 4000000 10 3 2

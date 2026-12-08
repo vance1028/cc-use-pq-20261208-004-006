@@ -1,3 +1,7 @@
 /build/
 /build-asan/
 /out/
+/resource-output/
+/order-grid-output/
+/order-output/
+/handoff-output/

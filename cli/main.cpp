@@ -1,4 +1,6 @@
 #include "delivery/output.hpp"
+#include "orders/order_cli.hpp"
+#include "orders/order.hpp"
 
 #include <fstream>
 #include <iostream>
@@ -11,7 +13,9 @@ namespace {
 
 constexpr std::string_view usage =
     "Usage: tracer-handoff PLAN OUTPUT [--peak-rss]\n"
-    "       tracer-handoff PLAN --check\n";
+    "       tracer-handoff PLAN --check\n"
+    "       PLAN may be a tracer-plan or an order-plan (two-order allocation).\n"
+    "       The standalone order-handoff command accepts order-plan files only.\n";
 struct Arguments {
     std::filesystem::path plan;
     std::filesystem::path destination;
@@ -111,7 +115,14 @@ int main(int argc, char** argv) {
         return 0;
     }
     try {
-        return execute(parse(argc, argv));
+        const auto arguments = parse(argc, argv);
+        if (handoff::orders::looks_like_order_plan(arguments.plan)) {
+            handoff::orders::CliArgs order_args{arguments.plan, arguments.destination,
+                                                 arguments.check_only, arguments.memory};
+            handoff::orders::execute_cli(order_args);
+            return 0;
+        }
+        return execute(arguments);
     } catch (const std::invalid_argument& error) {
         std::cerr << error.what() << '\n' << usage;
         return 2;
