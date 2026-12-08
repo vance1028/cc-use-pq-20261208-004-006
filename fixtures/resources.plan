@@ -1,0 +1,25 @@
+tracer-plan 1
+step 200000
+node near
+node far
+pipe synthetic near far 262144 100000 262144 0.25
+supply near_feed near
+supply far_feed far
+outlet near_draw near
+outlet far_draw far
+period forward 890000
+flow synthetic 1300
+terminal near_feed 1300 2
+terminal far_feed 0 0
+terminal near_draw 0
+terminal far_draw 1300
+end
+period reverse 710000
+flow synthetic -900
+terminal near_feed 0 0
+terminal far_feed 900 0
+terminal near_draw 900
+terminal far_draw 0
+end
+window send far_draw 100000 990000 0.5 1
+window receive near_draw 890000 1600000 0.2 2

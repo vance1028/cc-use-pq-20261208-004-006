@@ -1,0 +1,54 @@
+# Entirely synthetic tracer circulation and withdrawal.
+tracer-plan 1
+step 300000
+node west
+node east
+node mix
+node depot
+pipe west_line west mix 12 12 12 4
+pipe east_line east mix 8 8 8 1
+pipe trunk mix depot 20 20 20 2
+supply west_feed west
+supply east_feed east
+supply depot_flush depot
+outlet depot_draw depot
+outlet west_draw west
+outlet east_draw east
+period forward 3180000
+flow west_line 900
+flow east_line 300
+flow trunk 1200
+terminal west_feed 900 12
+terminal east_feed 300 0
+terminal depot_flush 0 0
+terminal depot_draw 1200
+terminal west_draw 0
+terminal east_draw 0
+end
+period reverse 2700000
+flow west_line -400
+flow east_line -800
+flow trunk -1200
+terminal west_feed 0 12
+terminal east_feed 0 0
+terminal depot_flush 1200 0.25
+terminal depot_draw 0
+terminal west_draw 400
+terminal east_draw 800
+end
+period isolated 188000
+flow west_line 0
+flow east_line 0
+flow trunk 0
+terminal west_feed 0 0
+terminal east_feed 0 0
+terminal depot_flush 0 0
+terminal depot_draw 0
+terminal west_draw 0
+terminal east_draw 0
+end
+window first depot_draw 130000 1820000 1.9 2.5
+window late depot_draw 1820000 5500000 2 1
+window flush_west west_draw 3100000 5990000 1.05 5
+window flush_east east_draw 3500000 5400000 2.1 10
+window stopped depot_draw 5880000 6068000 0 0
